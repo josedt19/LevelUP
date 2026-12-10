@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LEVELUP — Todo lo que ocurre en tu empresa, conectado</title>
+<meta name="claude:search" content="Prototipo de LEVELUP, una plataforma SaaS B2B para centralizar la operativa de una empresa. Incluye una landing con mapa 3D interactivo (Orbit), precios de ejemplo y una app de demostración con dashboard, proyectos en Kanban e importación de CSV. Diseño minimalista verde, modo claro y oscuro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* ===== COLORES (fáciles de editar) ===== */
+:root{--bg:#0C100E;--surface:#141A17;--text:#F2F5F3;--text2:#8E9891;--accent:#24B47E;--border:#232B27;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+:root[data-theme="light"]{--bg:#F5F7F5;--surface:#FFFFFF;--text:#171A18;--text2:#6B746D;--border:#E3E8E4}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{margin:0;letter-spacing:-0.02em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.muted{color:var(--text2)}
+.btn{background:var(--accent);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.tag{font-size:12px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:2px 10px;white-space:nowrap}
+
+/* ===== LANDING ===== */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--border)}
+nav.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.logo{font-weight:700;font-size:18px;letter-spacing:-0.03em}.logo b{color:var(--accent)}
+.spacer{flex:1}
+.link{background:none;border:0;color:var(--text2)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;padding:50px 0}
+.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.05;margin-bottom:16px}
+.hero p{font-size:18px;max-width:460px}
+.hero .row{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.orbit-box{aspect-ratio:1/1;width:100%;max-height:480px;touch-action:pan-y}
+canvas{width:100%;height:100%;display:block}
+section{padding:50px 0}
+section h2{font-size:30px;margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.price{font-size:32px;font-weight:700;margin:8px 0}
+.price.main{border-color:var(--accent)}
+details{border-bottom:1px solid var(--border);padding:14px 0}
+summary{cursor:pointer;font-weight:600}
+footer{padding:30px 0;border-top:1px solid var(--border)}
+
+/* ===== APP ===== */
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--border);padding:16px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+aside .nav{display:flex;align-items:center;gap:8px;background:none;border:0;text-align:left;padding:9px 12px;border-radius:10px;color:var(--text2)}
+aside .nav.on{background:var(--bg);color:var(--text);font-weight:600}
+aside .nav[disabled]{opacity:.5;cursor:default}
+main{padding:24px;min-width:0}
+main h2{font-size:26px;margin-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.kpi b{display:block;font-size:26px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.task{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.task button{background:none;border:1px solid var(--border);border-radius:8px;padding:2px 8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left}
+.scroll{overflow-x:auto}
+.orbit-app{display:grid;grid-template-columns:1fr 280px;gap:14px;margin-top:16px}
+.nodes-2d{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.nodes-2d button{background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:6px 14px}
+.nodes-2d button.on{border-color:var(--accent);color:var(--accent)}
+
+label{display:block;font-size:14px}
+input:not([type=checkbox]):not([type=file]),select{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;margin:4px 0 12px}
+.row-add{display:flex;gap:8px;margin-top:16px}
+.row-add input,.row-add select{margin:0;flex:1}
+@media (max-width:800px){
+  .hero,.grid3,.orbit-app,.cols{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  #app{grid-template-columns:1fr}
+  aside{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border)}
+  aside .nav{white-space:nowrap}
+}
+/* ===== ANIMACIONES Y PROFUNDIDAD ===== */
+#landing{position:relative;overflow-x:clip}
+nav.top{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px)}
+.hero{position:relative;z-index:1}
+.hero-bg{position:absolute;inset:0 0 auto;height:780px;overflow:hidden;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+/* Cuadrícula 3D que avanza hacia ti */
+.grid3d{position:absolute;left:-30%;right:-30%;bottom:0;height:520px;background-image:linear-gradient(color-mix(in srgb,var(--accent) 30%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 30%,transparent) 1px,transparent 1px);background-size:64px 64px;transform:perspective(420px) rotateX(64deg) translateX(calc(var(--mx,0)*40px));transform-origin:50% 100%;animation:gridMove 3s linear infinite}
+@keyframes gridMove{to{background-position:0 64px}}
+/* Luces flotantes que siguen al ratón */
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;background:var(--accent);animation:floatY 9s ease-in-out infinite}
+.o1{width:320px;height:320px;top:40px;left:-60px;transform:translate(calc(var(--mx,0)*50px),calc(var(--my,0)*50px))}
+.o2{width:260px;height:260px;top:160px;right:-40px;opacity:.22;animation-delay:-4s;transform:translate(calc(var(--mx,0)*-60px),calc(var(--my,0)*-40px))}
+@keyframes floatY{50%{translate:0 -24px}}
+/* Tarjetas flotantes alrededor del Orbit */
+.orbit-box{position:relative}
+.chip{position:absolute;background:color-mix(in srgb,var(--surface) 85%,transparent);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.08);animation:floatY 6s ease-in-out infinite;transform:translate(calc(var(--mx,0)*var(--d,20)*1px),calc(var(--my,0)*var(--d,20)*1px));pointer-events:none}
+/* Título palabra por palabra */
+.word{display:inline-block;opacity:0;translate:0 20px;filter:blur(8px);animation:wordIn .8s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes wordIn{to{opacity:1;translate:0 0;filter:blur(0)}}
+.grad{background:linear-gradient(90deg,var(--accent),#8CF0C4,var(--accent));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+/* Aparecer al hacer scroll */
+.reveal{opacity:0;translate:0 26px;transition:opacity .8s cubic-bezier(.2,.8,.2,1),translate .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;translate:0 0}
+.tilt{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.reveal.tilt{transition:opacity .8s,translate .8s,transform .15s ease-out,border-color .2s}
+/* Botones y tarjetas */
+.btn{transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 45%,transparent)}
+.card{transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+/* Cinta de sectores */
+.marquee{overflow:hidden;border-block:1px solid var(--border);padding:14px 0;margin-top:20px}
+.track{display:flex;gap:40px;width:max-content;animation:slide 30s linear infinite;color:var(--text2);font-weight:600}
+@keyframes slide{to{translate:-50% 0}}
+/* App: transiciones suaves */
+main > section:not([hidden]){animation:fadeUp .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeUp{from{opacity:0;translate:0 14px}}
+.task{animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;scale:.96}}
+aside .nav{transition:background .2s,color .2s}
+#chart rect,#csv-chart rect{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}}
+/* ===== NUEVA ESCUELA: oscuro, vidrio y movimiento ===== */
+html{background:var(--bg)}
+h1,h2,h3,.logo,.price{font-family:'Space Grotesk',Inter,sans-serif}
+/* Aurora: luces de colores que derivan lentamente por toda la página */
+body::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;mix-blend-mode:screen;opacity:.32;filter:blur(50px);background:radial-gradient(38% 38% at 18% 28%,var(--accent),transparent),radial-gradient(34% 34% at 82% 62%,#2DD4BF,transparent),radial-gradient(40% 40% at 50% 95%,#3B82F6,transparent);animation:aurora 20s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate3d(7%,-5%,0) rotate(10deg) scale(1.18)}}
+#landing:not([hidden]),#app:not([hidden]),#auth:not([hidden]){animation:viewIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:0;filter:blur(10px);translate:0 16px}}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.card{position:relative;border-radius:20px;background:var(--surface)}
+/* Borde con un destello verde que gira alrededor de cada tarjeta */
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 70%,var(--accent) 90%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+@keyframes spin{to{--ang:360deg}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);translate:-120% 0;animation:sweep 3.2s ease-in-out infinite}
+@keyframes sweep{60%,100%{translate:120% 0}}
+.btn.ghost::after{display:none}
+.hero h1{font-size:clamp(40px,7vw,88px);line-height:.98;letter-spacing:-0.04em}
+section h2{font-size:clamp(30px,5vw,52px)}
+.track{font-size:22px;font-family:'Space Grotesk',Inter,sans-serif}
+
+/* Menú principal flotante (landing) */
+nav.top{background:none;border:0;backdrop-filter:none}
+nav.top .wrap{max-width:860px;height:56px;margin-top:12px;padding:0 10px 0 22px;border:1px solid var(--border);border-radius:99px;background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(16px)}
+nav.top .link{position:relative;padding:6px 10px;transition:color .2s}
+nav.top .link::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;background:var(--accent);border-radius:2px;scale:0 1;transform-origin:left;transition:scale .3s cubic-bezier(.2,.8,.2,1)}
+nav.top .link:hover{color:var(--text)}
+nav.top .link:hover::after{scale:1 1}
+
+/* Menú flotante de la app (sustituye a la barra lateral) */
+#app{display:block}
+aside{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;z-index:20;flex-direction:row;align-items:center;gap:2px;padding:6px;width:max-content;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;border:1px solid var(--border);border-radius:99px;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(18px);box-shadow:0 14px 50px rgba(0,0,0,.35);animation:dockIn .8s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes dockIn{from{opacity:0;translate:-50% -30px}}
+aside .nav{position:relative;z-index:1;padding:9px 14px;border-radius:99px;white-space:nowrap;transition:color .25s,transform .25s}
+aside .nav:hover{color:var(--text);transform:translateY(-2px)}
+aside .nav.on{background:none;color:var(--text)}
+aside .nav[disabled],aside .spacer,#org-name{display:none}
+aside .logo{padding:0 12px 0 14px!important;font-size:16px}
+.ind{position:absolute;top:6px;bottom:6px;left:0;border-radius:99px;background:color-mix(in srgb,var(--accent) 28%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .5s cubic-bezier(.2,.9,.3,1.15),width .5s cubic-bezier(.2,.9,.3,1.15),opacity .3s;pointer-events:none}
+main{max-width:1080px;margin:0 auto;padding:100px 20px 60px}
+main h2{font-size:clamp(28px,4vw,44px)}
+main > section:not([hidden]) > *{animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) both}
+main > section:not([hidden]) > :nth-child(2){animation-delay:.06s}
+main > section:not([hidden]) > :nth-child(3){animation-delay:.12s}
+main > section:not([hidden]) > :nth-child(4){animation-delay:.18s}
+main > section:not([hidden]) > :nth-child(5){animation-delay:.24s}
+.kpis > *{animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) both}
+.kpis > :nth-child(2){animation-delay:.1s}
+.kpis > :nth-child(3){animation-delay:.2s}
+.kpis > :nth-child(4){animation-delay:.3s}
+@media (max-width:800px){aside{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}main{padding:24px 16px 110px}}
+
+/* ===== MÁS ESTILO Y MOVIMIENTO ===== */
+/* Anillos que giran detrás del Orbit */
+.rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.ring{position:absolute;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);animation:rot 24s linear infinite}
+.ring:nth-child(1){width:96%;height:96%}
+.ring:nth-child(2){width:70%;height:70%;animation-duration:16s;animation-direction:reverse;border-style:solid;opacity:.5}
+.ring:nth-child(3){width:46%;height:46%;animation-duration:10s}
+.ring::before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+@keyframes rot{to{rotate:360deg}}
+/* Barra de progreso del scroll */
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:left;scale:0 1;background:linear-gradient(90deg,var(--accent),#2DD4BF);z-index:30}
+/* Palabra que cambia */
+.hero p.swapline{margin-top:8px}
+.swap{display:inline-block;color:var(--accent);font-weight:700}
+@keyframes swapIn{from{opacity:0;translate:0 12px;filter:blur(6px)}}
+/* Cifras */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:40px 20px}
+.stat{text-align:center}
+.stat b{display:block;font:700 clamp(34px,5vw,60px) 'Space Grotesk',Inter,sans-serif;background:linear-gradient(90deg,var(--accent),#2DD4BF);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Títulos con brillo */
+section h2{background:linear-gradient(90deg,var(--text),var(--accent),var(--text));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+/* Plan destacado */
+.card.price.main{animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 44px color-mix(in srgb,var(--accent) 40%,transparent)}}
+.badge{position:absolute;top:-12px;right:18px;background:var(--accent);color:#06130D;font-weight:700;font-size:12px;padding:3px 12px;border-radius:99px;animation:floatY 3s ease-in-out infinite}
+/* Preguntas frecuentes */
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;color:var(--accent);transition:rotate .3s}
+details[open] summary::after{rotate:45deg}
+details[open] p{animation:fadeUp .4s both}
+/* Segunda cinta en sentido contrario */
+.track.rev{animation-direction:reverse;opacity:.55;margin-top:10px}
+input[type=date]{flex:0 0 auto!important;width:auto!important}
+#notif{position:fixed;top:calc(78px + env(safe-area-inset-top,0px));right:16px;width:min(340px,calc(100vw - 32px));z-index:25;animation:fadeUp .35s both;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#app[hidden] ~ #notif{display:none}
+/* Onda al pulsar botones */
+.nav,.btn{overflow:hidden}
+.ripple{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(255,255,255,.45);scale:0;animation:ripple .7s ease-out forwards;pointer-events:none}
+@keyframes ripple{to{scale:30;opacity:0}}
+@media (max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.word{opacity:1;translate:none;filter:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= LANDING ================= -->
+<div id="landing">
+  <nav class="top"><div class="wrap">
+    <span class="logo">LEVEL<b>UP</b></span><span class="spacer"></span>
+    <button class="link" data-scroll="funciones">Funciones</button>
+    <button class="link" data-scroll="precios">Precios</button>
+    <button class="link" data-scroll="faq">FAQ</button>
+    <button class="link" id="theme-a">◐</button>
+    <button class="link" data-auth="login">Entrar</button>
+    <button class="btn" data-auth="register">Crear cuenta</button>
+  </div></nav>
+
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="tag">Business Operating Platform</span>
+        <h1 style="margin-top:14px">Todo lo que ocurre en tu empresa, conectado en un solo lugar.</h1>
+        <p class="muted">Organiza proyectos, centraliza tus datos y entiende tus resultados, sin necesidad de ser técnico.</p>
+        <div class="row">
+          <button class="btn" data-auth="register">Probar la demo</button>
+          <button class="btn ghost" data-scroll="funciones">Ver funciones</button>
+        </div>
+      </div>
+      <div class="orbit-box"><canvas id="orbit-hero"></canvas></div>
+    </div>
+  </div>
+
+  <div class="marquee"><div class="track"><span>Comercios</span><span>Restaurantes</span><span>Barberías</span><span>Tiendas online</span><span>Agencias</span><span>Profesionales</span><span>Comercios</span><span>Restaurantes</span><span>Barberías</span><span>Tiendas online</span><span>Agencias</span><span>Profesionales</span></div></div>
+  <section id="funciones"><div class="wrap">
+    <h2>Un módulo para cada necesidad</h2>
+    <p class="muted">Cada pieza resuelve algo concreto. Las que aún no existen están marcadas.</p>
+    <div class="grid3">
+      <div class="card"><h3>Projects</h3><p class="muted">Tareas, responsables y vista Kanban.</p><span class="tag">En demo</span></div>
+      <div class="card"><h3>Data Center</h3><p class="muted">Importa tus CSV y revisa los datos antes de usarlos.</p><span class="tag">En demo</span></div>
+      <div class="card"><h3>Orbit</h3><p class="muted">Mapa 3D de tu empresa, con alternativa 2D.</p><span class="tag">En demo</span></div>
+      <div class="card"><h3>Analytics</h3><p class="muted">Gráficos e informes con tus datos reales.</p><span class="tag">En demo</span></div>
+      <div class="card"><h3>Automations</h3><p class="muted">Avisos cuando una tarea se retrase.</p><span class="tag">En demo</span></div>
+      <div class="card"><h3>Integrations</h3><p class="muted">Excel, Google Sheets, Shopify…</p><span class="tag">Próximamente</span></div>
+    </div>
+  </div></section>
+
+  <section id="precios"><div class="wrap">
+    <h2>Planes</h2>
+    <p class="muted">Precios de ejemplo. Se definirán tras validar con empresas reales.</p>
+    <div class="grid3">
+      <div class="card"><h3>Starter</h3><div class="price">€0</div><p class="muted">1 usuario, 1 workspace, importaciones básicas.</p></div>
+      <div class="card price main"><h3>Team</h3><div class="price">€29<small class="muted">/mes</small></div><p class="muted">Hasta 10 usuarios, proyectos y Data Center completos.</p></div>
+      <div class="card"><h3>Business</h3><div class="price">€79<small class="muted">/mes</small></div><p class="muted">Usuarios ampliados, roles avanzados y soporte.</p></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="wrap">
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Esto ya funciona del todo?</summary><p class="muted">Es un prototipo visual. Hoy funcionan el Orbit, el Kanban, la vista previa de CSV y una cuenta de prueba que se guarda solo en tu navegador. No hay servidor ni base de datos todavía.</p></details>
+    <details><summary>¿Son reales los datos de la demo?</summary><p class="muted">No. Todos son datos de demostración.</p></details>
+    <details><summary>¿Se podrán conectar otras herramientas?</summary><p class="muted">Está previsto, pero ninguna integración está hecha aún.</p></details>
+  </div></section>
+
+  <footer><div class="wrap muted">© 2026 LEVELUP · Prototipo en desarrollo</div></footer>
+</div>
+
+<!-- ================= ACCESO ================= -->
+<div id="auth" hidden>
+  <div class="wrap" style="max-width:420px;padding-top:60px">
+    <div class="logo" style="margin-bottom:20px">LEVEL<b>UP</b></div>
+    <div class="card">
+      <h2 id="au-title" style="font-size:24px">Crear cuenta</h2>
+      <p class="muted">Demo local: se guarda solo en este navegador, sin contraseña ni seguridad real. El acceso seguro llegará con el servidor (Auth.js).</p>
+      <div id="au-new">
+        <label>Tu nombre<input type="text" id="au-name" maxlength="60"></label>
+        <label>Nombre de tu empresa<input type="text" id="au-org" maxlength="60"></label>
+      </div>
+      <label>Correo<input type="email" id="au-email"></label>
+      <p id="au-error" style="color:#d64545;min-height:1.4em;margin:0 0 8px"></p>
+      <button class="btn" id="au-go" style="width:100%">Crear cuenta</button>
+      <p><button class="link" id="au-switch">Ya tengo cuenta</button></p>
+    </div>
+    <p><button class="link" data-go="inicio">← Volver</button></p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <aside>
+    <div class="logo" style="padding:6px 12px 2px">LEVEL<b>UP</b></div>
+    <div class="muted" id="org-name" style="padding:0 12px 12px;font-size:13px"></div>
+    <button class="nav" data-view="dashboard">▦ Dashboard</button>
+    <button class="nav" data-view="orbit">◎ Orbit</button>
+    <button class="nav" data-view="projects">☰ Projects</button>
+    <button class="nav" data-view="data">⇪ Data Center</button>
+    <button class="nav" data-view="documents">▤ Documents</button>
+    <button class="nav" data-view="team">☺ Team</button>
+    <button class="nav" data-view="settings">⚙ Settings</button>
+    <button class="nav" data-view="analytics">▲ Analytics</button>
+    <button class="nav" data-view="automations">⚡ Automations</button>
+    <button class="nav" disabled>Integrations · pronto</button>
+    <span class="spacer"></span>
+    <button class="nav" id="bell">🔔<span id="bell-n"></span></button>
+    <button class="nav" id="theme-b">◐ Tema</button>
+    <button class="nav" id="logout">← Salir</button>
+  </aside>
+
+  <main>
+    <!-- Dashboard -->
+    <section id="v-dashboard" hidden style="padding:0">
+      <h2>Dashboard</h2><span class="tag">Datos de demostración</span>
+      <div class="card" id="onboarding" style="margin-top:16px"></div>
+      <div class="kpis">
+        <div class="card kpi"><span class="muted">Tareas en curso</span><b id="k-prog">0</b></div>
+        <div class="card kpi"><span class="muted">Tareas pendientes</span><b id="k-pend">0</b></div>
+        <div class="card kpi"><span class="muted">Completadas</span><b id="k-done">0</b></div>
+        <div class="card kpi"><span class="muted">Ingresos (ej.)</span><b>€12.400</b></div>
+      </div>
+      <div class="card"><h3 style="font-size:16px">Actividad semanal (ejemplo)</h3><svg id="chart" viewBox="0 0 400 140" width="100%"></svg></div>
+    </section>
+
+    <!-- Orbit -->
+    <section id="v-orbit" hidden style="padding:0">
+      <h2>Orbit</h2><p class="muted" style="margin:0">Arrastra para girar. Toca un nodo para ver su información.</p>
+      <div class="orbit-app">
+        <div class="card orbit-box" style="max-height:520px;padding:0"><canvas id="orbit-app"></canvas></div>
+        <div class="card" id="panel"><h3>Selecciona un nodo</h3><p class="muted">Aquí aparecerá su información.</p></div>
+      </div>
+      <div class="nodes-2d" id="nodes-2d"></div>
+      <label class="muted" style="display:block;margin-top:12px"><input type="checkbox" id="calm"> Reducir movimiento</label>
+    </section>
+
+    <!-- Projects -->
+    <section id="v-projects" hidden style="padding:0">
+      <h2>Projects</h2><span class="tag">Demo local</span>
+      <div class="row-add" id="task-add"><input type="text" id="task-title" placeholder="Nueva tarea" maxlength="80"><input type="date" id="task-due" title="Fecha límite (opcional)"><button class="btn" id="task-btn">Añadir</button></div>
+      <div class="cols" id="kanban"></div>
+    </section>
+
+    <!-- Data Center -->
+    <section id="v-data" hidden style="padding:0">
+      <h2>Data Center</h2>
+      <p class="muted">Elige un archivo CSV (máx. 2 MB). Solo se lee su texto en tu navegador; no se sube ni se ejecuta. Excel llegará en una fase posterior.</p>
+      <input type="file" id="csv" accept=".csv,text/csv">
+      <button class="btn ghost" id="csv-demo">Probar con datos de ejemplo</button>
+      <div id="csv-out" style="margin-top:16px"></div>
+      <div id="csv-chart" style="margin-top:16px"></div>
+    </section>
+
+    <!-- Documents -->
+    <section id="v-documents" hidden style="padding:0">
+      <h2>Documents</h2>
+      <p class="muted">Registro de documentos de tu empresa. En esta demo solo se guardan los datos del archivo (nombre, tamaño, tipo); el contenido no se almacena. El almacenamiento seguro llegará con el servidor.</p>
+      <div id="doc-box"></div>
+    </section>
+
+    <!-- Team -->
+    <section id="v-team" hidden style="padding:0">
+      <h2>Team</h2><span class="tag">Demo local</span>
+      <div id="team-box"></div>
+      <p class="muted">En la versión real los permisos se comprobarán en el servidor; aquí solo se comprueban en tu navegador.</p>
+    </section>
+
+    <!-- Automations -->
+    <section id="v-automations" hidden style="padding:0">
+      <h2>Automations</h2>
+      <p class="muted">Reglas sencillas y seguras. Cuando se cumplen, generan una notificación (campana del menú).</p>
+      <div id="auto-box"></div>
+    </section>
+
+    <!-- Analytics -->
+    <section id="v-analytics" hidden style="padding:0">
+      <h2>Analytics</h2>
+      <p class="muted">Gráficos con tus datos: las tareas de Projects y el último CSV que importaste.</p>
+      <div id="an-box"></div>
+    </section>
+
+    <!-- Settings -->
+    <section id="v-settings" hidden style="padding:0">
+      <h2>Settings</h2>
+      <div class="card" style="margin-top:16px" id="settings-box"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ========== Utilidades ========== */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+/* ========== Tema claro/oscuro ========== */
+function toggleTheme(){
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('levelup-theme', next); } catch (e) {}
+  drawAll();
+}
+try { const t = localStorage.getItem('levelup-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+$('#theme-a').onclick = toggleTheme;
+$('#theme-b').onclick = toggleTheme;
+
+/* ========== Navegación ========== */
+// Direcciones: #inicio, #app, #app-orbit, #app-projects ...
+function route(){
+  const h = location.hash.slice(1) || 'inicio';
+  // Sin sesión no se entra a la app; con sesión no se muestra el acceso
+  if (h.startsWith('app') && !db.session) { location.hash = 'acceso'; return; }
+  if (h === 'acceso' && db.session) { location.hash = 'app'; return; }
+  const inApp = h.startsWith('app');
+  $('#landing').hidden = inApp || h === 'acceso';
+  $('#auth').hidden = h !== 'acceso';
+  $('#app').hidden = !inApp;
+  if (inApp){
+    refreshOrg();
+    const view = h.split('-')[1] || 'dashboard';
+    $$('main > section').forEach(s => s.hidden = s.id !== 'v-' + view);
+    $$('aside .nav[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    requestAnimationFrame(moveInd);
+    drawAll();
+  }
+}
+window.addEventListener('hashchange', route);
+$$('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
+$$('[data-view]').forEach(b => b.onclick = () => { location.hash = 'app-' + b.dataset.view; });
+$$('[data-scroll]').forEach(b => b.onclick = () => document.getElementById(b.dataset.scroll).scrollIntoView({behavior:'smooth'}));
+
+/* ========== ORBIT: mapa 3D en canvas ========== */
+const NODES = [
+  { name:'Operaciones',     info:'Tareas del día a día. Demo: 12 abiertas.' },
+  { name:'Proyectos',       info:'Trabajo en curso. Demo: 4 activos.' },
+  { name:'Equipos',         info:'Personas y roles. Demo: 4 miembros.' },
+  { name:'Datos',           info:'Archivos importados. Demo: 2 conjuntos.' },
+  { name:'Analítica',       info:'Indicadores clave. Demo: 4 KPI.' },
+  { name:'Automatizaciones',info:'Próximamente: reglas y avisos.' }
+];
+const orbits = [];
+
+function createOrbit(canvas, onSelect){
+  const ctx = canvas.getContext('2d');
+  const o = { canvas, angle:0.5, selected:-1, shapes:[], calm:matchMedia('(prefers-reduced-motion: reduce)').matches };
+
+  // Convierte un punto 3D (x,y,z) en un punto 2D de pantalla
+  function project(x, y, z, w, h){
+    const c = Math.cos(o.angle), s = Math.sin(o.angle);
+    const rx = x*c - z*s, rz = x*s + z*c;     // girar en horizontal
+    const tilt = 0.55;                          // inclinar la cámara
+    const ry = y*Math.cos(tilt) - rz*Math.sin(tilt);
+    const rz2 = y*Math.sin(tilt) + rz*Math.cos(tilt);
+    const k = 4 / (4 + rz2);                    // perspectiva
+    const size = Math.min(w,h) * 0.27;
+    return { x: w/2 + rx*k*size, y: h/2 + ry*k*size, k };
+  }
+
+  o.draw = function(){
+    const r = canvas.getBoundingClientRect();
+    const dpr = devicePixelRatio || 1;
+    if (!r.width) return;
+    canvas.width = r.width*dpr; canvas.height = r.height*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w = r.width, h = r.height;
+    ctx.clearRect(0,0,w,h);
+
+    // Cuadrícula del suelo
+    ctx.strokeStyle = css('--border'); ctx.lineWidth = 1;
+    for (let i = -3; i <= 3; i++){
+      const a = project(i*0.7, 1, -2.1, w, h), b = project(i*0.7, 1, 2.1, w, h);
+      const c = project(-2.1, 1, i*0.7, w, h), d = project(2.1, 1, i*0.7, w, h);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.moveTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.stroke();
+    }
+
+    // Nodos en círculo alrededor del centro
+    const hub = project(0, -0.2, 0, w, h);
+    o.shapes = NODES.map((n, i) => {
+      const a = (i / NODES.length) * Math.PI * 2;
+      const p = project(Math.cos(a)*1.6, -0.2 + Math.sin(i*2)*0.35, Math.sin(a)*1.6, w, h);
+      return { ...p, name:n.name, i };
+    });
+
+    // Conexiones
+    ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.35;
+    o.shapes.forEach(p => { ctx.beginPath(); ctx.moveTo(hub.x,hub.y); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+    ctx.globalAlpha = 1;
+
+    // Pulsos de luz que viajan del centro a cada nodo (se apagan al reducir movimiento)
+    if (!o.calm){
+      const time = performance.now() / 1000;
+      o.shapes.forEach((p, i) => {
+        const f = (time * 0.35 + i / NODES.length) % 1;
+        ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.9 * (1 - f * 0.4);
+        ctx.beginPath(); ctx.arc(hub.x + (p.x - hub.x) * f, hub.y + (p.y - hub.y) * f, 3.2 * p.k, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+    // Centro con halo que "respira"
+    ctx.shadowColor = css('--accent'); ctx.shadowBlur = o.calm ? 12 : 18 + Math.sin(performance.now() / 600) * 8;
+    // Centro
+    ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.arc(hub.x,hub.y,9*hub.k,0,7); ctx.fill();
+
+    ctx.shadowBlur = 0;
+    // Nodos (los más lejanos primero)
+    ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center';
+    [...o.shapes].sort((a,b) => a.k - b.k).forEach(p => {
+      const on = p.i === o.selected;
+      ctx.fillStyle = css('--surface'); ctx.strokeStyle = css('--accent'); ctx.lineWidth = on ? 3 : 1.5;
+      ctx.beginPath(); ctx.arc(p.x,p.y,(on?17:13)*p.k,0,7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = css('--text'); ctx.fillText(p.name, p.x, p.y + 30*p.k);
+    });
+  };
+
+  // Arrastrar para girar / tocar para seleccionar
+  let down = false, moved = 0, lastX = 0;
+  canvas.addEventListener('pointerdown', e => { down = true; moved = 0; lastX = e.clientX; });
+  addEventListener('pointerup', () => down = false);
+  canvas.addEventListener('pointermove', e => {
+    if (!down) return;
+    moved += Math.abs(e.clientX - lastX);
+    o.angle += (e.clientX - lastX) * 0.01; lastX = e.clientX; o.draw();
+  });
+  canvas.addEventListener('click', e => {
+    if (moved > 5 || !onSelect) return;
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const hit = o.shapes.find(p => Math.hypot(p.x - x, p.y - y) < 22);
+    if (hit) onSelect(hit.i);
+  });
+
+  // Giro lento automático (se detiene si el movimiento está reducido o la vista no se ve)
+  (function loop(){
+    if (!o.calm && !down && canvas.offsetParent) { o.angle += 0.004; o.draw(); }
+    requestAnimationFrame(loop);
+  })();
+
+  orbits.push(o);
+  return o;
+}
+function drawAll(){ orbits.forEach(o => o.draw()); }
+addEventListener('resize', drawAll);
+
+createOrbit($('#orbit-hero'), null);
+
+function selectNode(i){
+  appOrbit.selected = i; appOrbit.draw();
+  const org = currentOrg(); if (org && !org.orbitDone){ org.orbitDone = true; saveDB(); renderOnboarding(); }
+  $('#panel').innerHTML = '';
+  const t = document.createElement('h3'); t.textContent = NODES[i].name;
+  const p = document.createElement('p'); p.className = 'muted'; p.textContent = NODES[i].info;
+  const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Datos de demostración';
+  $('#panel').append(t, p, tag);
+  $$('#nodes-2d button').forEach((b, j) => b.classList.toggle('on', j === i));
+}
+const appOrbit = createOrbit($('#orbit-app'), selectNode);
+// Alternativa 2D (botones) para equipos con poca capacidad gráfica
+NODES.forEach((n, i) => {
+  const b = document.createElement('button'); b.textContent = n.name; b.onclick = () => selectNode(i);
+  $('#nodes-2d').append(b);
+});
+$('#calm').onchange = e => { appOrbit.calm = e.target.checked; };
+
+/* ========== PROJECTS: Kanban de demostración ========== */
+const STATES = ['Por hacer', 'En curso', 'Hecho'];
+let tasks = []; // se carga desde la empresa actual (ver refreshOrg)
+function renderKanban(){
+  const box = $('#kanban'); box.innerHTML = '';
+  $('#task-add').hidden = !can('createTask');
+  STATES.forEach((name, s) => {
+    const col = document.createElement('div'); col.className = 'card';
+    const h = document.createElement('h3'); h.style.fontSize = '16px'; h.textContent = name; col.append(h);
+    if (!tasks.some(x => x.s === s)) { const e = document.createElement('p'); e.className = 'muted'; e.textContent = 'Sin tareas'; col.append(e); }
+    tasks.filter(x => x.s === s).forEach(x => {
+      const row = document.createElement('div'); row.className = 'task';
+      const span = document.createElement('span'); span.textContent = x.t + (x.due ? ' · ' + x.due : ''); if (isOverdue(x)) span.style.color = '#E5484D'; row.append(span);
+      if (s < 2){
+        const b = document.createElement('button'); b.textContent = '→'; b.title = 'Mover';
+        b.onclick = () => { x.s++; saveDB(); runAutomations(x); renderKanban(); };
+        row.append(b);
+      }
+      col.append(row);
+    });
+    box.append(col);
+  });
+  countTo('#k-pend', tasks.filter(x => x.s < 2).length);
+  countTo('#k-prog', tasks.filter(x => x.s === 1).length);
+  countTo('#k-done', tasks.filter(x => x.s === 2).length);
+}
+
+/* ========== DASHBOARD: gráfico de barras de ejemplo ========== */
+const week = [['L',5],['M',8],['X',6],['J',10],['V',7],['S',3],['D',2]];
+week.forEach(([d, v], i) => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const r = document.createElementNS(ns, 'rect');
+  r.setAttribute('x', 20 + i*55); r.setAttribute('y', 110 - v*10); r.setAttribute('width', 35);
+  r.setAttribute('height', v*10); r.setAttribute('rx', 6); r.setAttribute('fill', '#24B47E');
+  const t = document.createElementNS(ns, 'text');
+  t.setAttribute('x', 37 + i*55); t.setAttribute('y', 130); t.setAttribute('text-anchor', 'middle');
+  t.setAttribute('font-size', 11); t.setAttribute('fill', '#777F79'); t.textContent = d;
+  $('#chart').append(r, t);
+});
+
+/* ========== DATA CENTER: vista previa de CSV (real, solo lectura) ========== */
+$('#csv').onchange = e => {
+  const out = $('#csv-out'); out.innerHTML = '';
+  const file = e.target.files[0];
+  if (!file) return;
+  const msg = text => { const p = document.createElement('p'); p.textContent = text; out.append(p); };
+  if (!file.name.toLowerCase().endsWith('.csv')) return msg('Error: solo se admiten archivos .csv');
+  if (file.size > 2*1024*1024) return msg('Error: el archivo supera 2 MB');
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = reader.result.split(/\r?\n/).filter(l => l.trim() !== '');
+    if (lines.length < 2) return msg('Error: el archivo no tiene datos');
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const rows = lines.map(l => l.split(sep));
+    const cols = rows[0].length;
+    const bad = rows.filter(r => r.length !== cols).length;
+
+    msg('Columnas detectadas: ' + rows[0].join(', '));
+    msg('Filas: ' + (rows.length - 1) + ' · Filas con número de columnas distinto: ' + bad);
+
+    const wrap = document.createElement('div'); wrap.className = 'card scroll';
+    const table = document.createElement('table');
+    rows.slice(0, 6).forEach((r, i) => {
+      const tr = document.createElement('tr');
+      r.forEach(c => { const cell = document.createElement(i === 0 ? 'th' : 'td'); cell.textContent = c; tr.append(cell); });
+      table.append(tr);
+    });
+    wrap.append(table); out.append(wrap);
+  };
+  reader.readAsText(file);
+};
+
+/* ========== FASE 2 (demo local): cuentas, empresas y roles ========== */
+// OJO: todo se guarda en el localStorage de este navegador. No es seguro.
+// La versión real usará Auth.js + PostgreSQL y comprobará permisos en el servidor.
+const DB_KEY = 'levelup-demo-db';
+let db = { orgs: [], session: null };
+try { db = JSON.parse(localStorage.getItem(DB_KEY)) || db; } catch (e) {}
+function saveDB(){ try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {} }
+
+function currentOrg(){ return db.session ? db.orgs.find(o => o.id === db.session.orgId) : null; }
+function me(){ const o = currentOrg(); return o ? o.members.find(m => m.email === db.session.email) : null; }
+
+// Quién puede hacer qué (editable)
+const PERMISSIONS = {
+  manageTeam: ['OWNER', 'ADMIN'],
+  editOrg:    ['OWNER', 'ADMIN'],
+  createTask: ['OWNER', 'ADMIN', 'MANAGER']
+};
+function can(action){ const m = me(); return !!m && PERMISSIONS[action].includes(m.role); }
+
+// --- Acceso ---
+let registering = true;
+function setMode(){
+  $('#au-title').textContent = registering ? 'Crear cuenta' : 'Entrar';
+  $('#au-new').hidden = !registering;
+  $('#au-go').textContent = registering ? 'Crear cuenta' : 'Entrar';
+  $('#au-switch').textContent = registering ? 'Ya tengo cuenta' : 'Crear una cuenta nueva';
+  $('#au-error').textContent = '';
+}
+setMode();
+$$('[data-auth]').forEach(b => b.onclick = () => { registering = b.dataset.auth === 'register'; setMode(); location.hash = 'acceso'; });
+$('#au-switch').onclick = () => { registering = !registering; setMode(); };
+$('#au-go').onclick = () => {
+  const fail = t => { $('#au-error').textContent = t; };
+  const email = $('#au-email').value.trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Escribe un correo válido');
+  const existing = db.orgs.find(o => o.members.some(m => m.email === email));
+  if (registering){
+    const name = $('#au-name').value.trim(), orgName = $('#au-org').value.trim();
+    if (!name || !orgName) return fail('Completa tu nombre y el de tu empresa');
+    if (existing) return fail('Ese correo ya existe. Usa “Ya tengo cuenta”.');
+    const org = { id: 'o' + Date.now(), name: orgName, members: [{ email, name, role: 'OWNER' }], tasks: [] };
+    db.orgs.push(org);
+    db.session = { email, orgId: org.id };
+  } else {
+    if (!existing) return fail('No encontramos ese correo');
+    db.session = { email, orgId: existing.id };
+  }
+  saveDB(); location.hash = 'app';
+};
+$('#logout').onclick = () => { db.session = null; saveDB(); location.hash = 'inicio'; };
+
+// --- Cargar la empresa actual en toda la app ---
+function refreshOrg(){
+  const o = currentOrg(); if (!o) return;
+  tasks = o.tasks;
+  $('#org-name').textContent = o.name + ' · ' + me().role;
+  renderTeam(); renderSettings(); renderKanban(); renderOnboarding(); renderAnalytics(); runAutomations(); renderAutomations(); renderBell(); renderDocuments();
+}
+
+// --- Projects: crear tareas ---
+$('#task-btn').onclick = () => {
+  if (!can('createTask')) return;
+  const title = $('#task-title').value.trim();
+  if (!title) return;
+  tasks.push({ t: title, s: 0, due: $('#task-due').value || '' });
+  saveDB(); $('#task-title').value = ''; $('#task-due').value = ''; runAutomations(); renderKanban();
+};
+
+// --- Team ---
+function el(tag, text){ const e = document.createElement(tag); if (text) e.textContent = text; return e; }
+function renderTeam(){
+  const o = currentOrg(); if (!o) return;
+  const box = $('#team-box'); box.innerHTML = '';
+  const card = el('div'); card.className = 'card scroll'; card.style.marginTop = '16px';
+  const table = el('table'), head = el('tr');
+  ['Nombre', 'Correo', 'Rol'].forEach(t => head.append(el('th', t)));
+  table.append(head);
+  o.members.forEach(m => {
+    const tr = el('tr');
+    tr.append(el('td', m.name), el('td', m.email));
+    const td = el('td');
+    if (can('manageTeam') && m.role !== 'OWNER'){
+      const sel = el('select'); sel.style.margin = '0';
+      ['ADMIN', 'MANAGER', 'MEMBER'].forEach(r => { const op = el('option', r); op.value = r; op.selected = r === m.role; sel.append(op); });
+      sel.onchange = () => { if (!can('manageTeam')) return; m.role = sel.value; saveDB(); renderTeam(); };
+      td.append(sel);
+    } else td.textContent = m.role;
+    tr.append(td); table.append(tr);
+  });
+  card.append(table); box.append(card);
+
+  const add = el('div'); add.className = 'card'; add.style.marginTop = '14px';
+  if (!can('manageTeam')){ add.textContent = 'Solo Owner y Admin pueden gestionar el equipo.'; box.append(add); return; }
+  const row = el('div'); row.className = 'row-add'; row.style.marginTop = '0';
+  const name = el('input'); name.type = 'text'; name.placeholder = 'Nombre'; name.maxLength = 60;
+  const email = el('input'); email.type = 'email'; email.placeholder = 'Correo';
+  const role = el('select');
+  ['ADMIN', 'MANAGER', 'MEMBER'].forEach(r => { const op = el('option', r); op.value = r; role.append(op); });
+  role.value = 'MEMBER';
+  const btn = el('button', 'Añadir'); btn.className = 'btn';
+  const msg = el('p'); msg.className = 'muted'; msg.textContent = 'Aún no se envían invitaciones por correo: el miembro entra con su correo en esta demo.';
+  btn.onclick = () => {
+    if (!can('manageTeam')) return;
+    const e = email.value.trim().toLowerCase(), n = name.value.trim();
+    if (!n || !/^\S+@\S+\.\S+$/.test(e)){ msg.textContent = 'Escribe nombre y un correo válido'; return; }
+    if (db.orgs.some(x => x.members.some(m => m.email === e))){ msg.textContent = 'Ese correo ya está en uso'; return; }
+    o.members.push({ email: e, name: n, role: role.value });
+    saveDB(); renderTeam();
+  };
+  row.append(name, email, role, btn);
+  add.append(row, msg); box.append(add);
+}
+
+// --- Settings ---
+function renderSettings(){
+  const o = currentOrg(), m = me(); if (!o) return;
+  const box = $('#settings-box'); box.innerHTML = '';
+  const info = el('p', 'Sesión: ' + m.name + ' (' + m.email + ') · Rol: ' + m.role); info.className = 'muted';
+  const label = el('label', 'Nombre de la empresa');
+  const input = el('input'); input.type = 'text'; input.value = o.name; input.maxLength = 60; input.disabled = !can('editOrg');
+  label.append(input); box.append(info, label);
+  if (can('editOrg')){
+    const save = el('button', 'Guardar'); save.className = 'btn';
+    save.onclick = () => { if (!can('editOrg')) return; const v = input.value.trim(); if (!v) return; o.name = v; saveDB(); refreshOrg(); };
+    box.append(save);
+  }
+  const reset = el('button', 'Borrar todos los datos de la demo'); reset.className = 'btn ghost'; reset.style.marginLeft = '8px';
+  reset.onclick = () => {
+    if (reset.dataset.sure){ db = { orgs: [], session: null }; saveDB(); location.hash = 'inicio'; }
+    else { reset.dataset.sure = '1'; reset.textContent = '¿Seguro? Pulsa otra vez'; }
+  };
+  box.append(reset);
+}
+
+/* ========== PRIMEROS PASOS (guía para no perderse) ========== */
+function renderOnboarding(){
+  const o = currentOrg(); if (!o) return;
+  const box = $('#onboarding'); box.innerHTML = '';
+  const steps = [
+    { done: o.tasks.length > 0,   text: 'Crea tu primera tarea',               btn: 'Ir a Projects',    go: 'projects' },
+    { done: o.members.length > 1, text: 'Añade a un compañero al equipo',      btn: 'Ir a Team',        go: 'team' },
+    { done: !!o.csvDone,          text: 'Importa un CSV y mira su gráfico',    btn: 'Ir a Data Center', go: 'data' },
+    { done: !!o.orbitDone,        text: 'Toca un nodo en Orbit',               btn: 'Abrir Orbit',      go: 'orbit' }
+  ];
+  const doneCount = steps.filter(s => s.done).length;
+  const title = el('h3', 'Primeros pasos (' + doneCount + ' de ' + steps.length + ')'); title.style.fontSize = '18px';
+  box.append(title);
+  if (doneCount === steps.length) box.append(el('p', '¡Listo! Ya conoces lo básico de LEVELUP.'));
+  else box.append(el('p', 'Haz estas cosas para ver cómo funciona la plataforma:'));
+  box.lastChild.className = 'muted';
+
+  steps.forEach(s => {
+    const row = el('div'); row.className = 'task';
+    row.append(el('span', (s.done ? '✓ ' : '○ ') + s.text));
+    const b = el('button', s.btn); b.onclick = () => { location.hash = 'app-' + s.go; };
+    row.append(b); box.append(row);
+  });
+
+  // Atajo: rellenar la empresa con datos de ejemplo
+  if (o.tasks.length === 0 && can('createTask') && can('manageTeam')){
+    const seed = el('button', 'Rellenar con datos de ejemplo'); seed.className = 'btn'; seed.style.marginTop = '14px';
+    seed.onclick = () => {
+      [['Preparar catálogo', 0], ['Revisar facturas', 0], ['Diseñar la web', 1], ['Contactar proveedor', 1], ['Cerrar inventario', 2]]
+        .forEach(([t, s], i) => o.tasks.push({ t, s, due: i === 0 ? '2026-12-01' : '' }));
+      [['Luis Ejemplo', 'luis@ejemplo.test', 'ADMIN'], ['Marta Ejemplo', 'marta@ejemplo.test', 'MANAGER']].forEach(([name, email, role]) => {
+        if (!db.orgs.some(x => x.members.some(m => m.email === email))) o.members.push({ name, email, role });
+      });
+      saveDB(); refreshOrg();
+    };
+    box.append(seed);
+  }
+}
+
+/* ========== DATA CENTER: ejemplo y gráfico real del CSV ========== */
+const SAMPLE_CSV = ['Mes,Ventas,Gastos', 'Enero,1200,800', 'Febrero,1500,900', 'Marzo,1100,950', 'Abril,1800,1000', 'Mayo,2100,1100', 'Junio,1900,1050'].join('\n');
+
+$('#csv-demo').onclick = () => {
+  const dt = new DataTransfer();
+  dt.items.add(new File([SAMPLE_CSV], 'ventas-ejemplo.csv', { type: 'text/csv' }));
+  $('#csv').files = dt.files;
+  $('#csv').dispatchEvent(new Event('change'));
+};
+
+// Dibuja barras con la primera columna numérica del CSV
+function drawCsvChart(text){
+  const box = $('#csv-chart'); box.innerHTML = '';
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+  if (lines.length < 2) return;
+  const sep = lines[0].includes(';') ? ';' : ',';
+  const rows = lines.map(l => l.split(sep));
+  const body = rows.slice(1, 13);
+  let col = -1;
+  for (let c = 1; c < rows[0].length; c++){
+    if (body.every(r => r[c] !== undefined && r[c].trim() !== '' && !isNaN(Number(r[c])))){ col = c; break; }
+  }
+  if (col < 0) return;
+  const values = body.map(r => Number(r[col]));
+  const max = Math.max(...values) || 1;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 400 160'); svg.setAttribute('width', '100%');
+  const w = 360 / body.length;
+  body.forEach((r, i) => {
+    const h = (values[i] / max) * 110;
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', 20 + i * w + 4); rect.setAttribute('y', 120 - h);
+    rect.setAttribute('width', w - 8); rect.setAttribute('height', h); rect.setAttribute('rx', 5); rect.setAttribute('fill', '#24B47E');
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', 20 + i * w + w / 2); t.setAttribute('y', 138); t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', 10); t.setAttribute('fill', '#777F79'); t.textContent = r[0].slice(0, 6);
+    svg.append(rect, t);
+  });
+  const card = el('div'); card.className = 'card';
+  card.append(el('h3', 'Gráfico: ' + rows[0][col] + ' por ' + rows[0][0]), svg);
+  card.firstChild.style.fontSize = '16px';
+  box.append(card);
+}
+$('#csv').addEventListener('change', e => {
+  const f = e.target.files[0];
+  $('#csv-chart').innerHTML = '';
+  if (!f || !f.name.toLowerCase().endsWith('.csv') || f.size > 2 * 1024 * 1024) return;
+  const r = new FileReader();
+  r.onload = () => {
+    drawCsvChart(r.result);
+    const o = currentOrg(); if (o){ o.csvDone = true; o.csvText = r.result.length < 500000 ? r.result : ''; saveDB(); renderOnboarding(); }
+  };
+  r.readAsText(f);
+});
+
+/* ========== ANALYTICS: gráficos con datos reales de la empresa ========== */
+const SERIES_COLORS = ['#24B47E', '#3B82F6', '#F59E0B', '#EF4444'];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs){ const e = document.createElementNS(SVG_NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+// Lee el CSV guardado y devuelve las columnas numéricas
+function parseNumericCsv(text){
+  const lines = (text || '').split(/\r?\n/).filter(l => l.trim() !== '');
+  if (lines.length < 3) return null;
+  const sep = lines[0].includes(';') ? ';' : ',';
+  const rows = lines.map(l => l.split(sep));
+  const body = rows.slice(1, 25);
+  const cols = [];
+  for (let c = 1; c < rows[0].length; c++){
+    if (body.every(r => r[c] !== undefined && r[c].trim() !== '' && !isNaN(Number(r[c])))){
+      cols.push({ name: rows[0][c], values: body.map(r => Number(r[c])) });
+    }
+  }
+  if (!cols.length) return null;
+  return { labels: body.map(r => r[0]), cols: cols.slice(0, 4), labelName: rows[0][0] };
+}
+
+function donut(parts){
+  const total = parts.reduce((s, p) => s + p.value, 0);
+  const svg = svgEl('svg', { viewBox: '0 0 120 120', width: 140, height: 140 });
+  const C = 2 * Math.PI * 40; let offset = 0;
+  parts.forEach(p => {
+    if (!p.value) return;
+    const len = p.value / total * C;
+    svg.append(svgEl('circle', { cx: 60, cy: 60, r: 40, fill: 'none', stroke: p.color, 'stroke-width': 18,
+      'stroke-dasharray': len + ' ' + (C - len), 'stroke-dashoffset': -offset, transform: 'rotate(-90 60 60)' }));
+    offset += len;
+  });
+  const t = svgEl('text', { x: 60, y: 66, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: css('--text') });
+  t.textContent = total; svg.append(t);
+  return svg;
+}
+
+function lineChart(data){
+  const svg = svgEl('svg', { viewBox: '0 0 400 180', width: '100%' });
+  const max = Math.max(...data.cols.flatMap(c => c.values)) || 1;
+  const n = data.labels.length, stepX = n > 1 ? 340 / (n - 1) : 0;
+  data.cols.forEach((c, i) => {
+    const pts = c.values.map((v, j) => (30 + j * stepX) + ',' + (150 - v / max * 130)).join(' ');
+    svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: SERIES_COLORS[i], 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+  });
+  data.labels.forEach((l, j) => {
+    const t = svgEl('text', { x: 30 + j * stepX, y: 170, 'text-anchor': 'middle', 'font-size': 10, fill: '#777F79' });
+    t.textContent = l.slice(0, 6); svg.append(t);
+  });
+  return svg;
+}
+
+function renderAnalytics(){
+  const o = currentOrg(); if (!o) return;
+  const box = $('#an-box'); box.innerHTML = '';
+
+  // 1) Tareas por estado (datos reales de Projects)
+  const c1 = el('div'); c1.className = 'card'; c1.style.marginTop = '16px';
+  const h1 = el('h3', 'Tareas por estado'); h1.style.fontSize = '16px'; c1.append(h1);
+  if (!o.tasks.length){
+    c1.append(el('p', 'Todavía no hay tareas.'));
+    const b = el('button', 'Ir a Projects'); b.className = 'btn'; b.onclick = () => { location.hash = 'app-projects'; };
+    c1.append(b);
+  } else {
+    const parts = STATES.map((name, s) => ({ label: name, value: o.tasks.filter(x => x.s === s).length, color: SERIES_COLORS[s] }));
+    const row = el('div'); row.style.cssText = 'display:flex;gap:20px;align-items:center;flex-wrap:wrap';
+    const legend = el('div');
+    parts.forEach(p => { const li = el('div', '● ' + p.label + ': ' + p.value); li.style.color = p.color; legend.append(li); });
+    const done = parts[2].value, total = o.tasks.length;
+    legend.append(el('div', 'Progreso: ' + Math.round(done / total * 100) + '%'));
+    row.append(donut(parts), legend); c1.append(row);
+  }
+  box.append(c1);
+
+  // 2) Datos del CSV importado
+  const c2 = el('div'); c2.className = 'card'; c2.style.marginTop = '14px';
+  const h2 = el('h3', 'Evolución de tus datos (CSV)'); h2.style.fontSize = '16px'; c2.append(h2);
+  const data = parseNumericCsv(o.csvText);
+  if (!data){
+    c2.append(el('p', 'Aún no hay datos. Importa un CSV con una columna de nombres y columnas de números.'));
+    const b = el('button', 'Ir a Data Center'); b.className = 'btn'; b.onclick = () => { location.hash = 'app-data'; };
+    c2.append(b); box.append(c2); return;
+  }
+  c2.append(lineChart(data));
+  const legend = el('div'); legend.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap';
+  data.cols.forEach((c, i) => { const s = el('span', '● ' + c.name); s.style.color = SERIES_COLORS[i]; legend.append(s); });
+  c2.append(legend); box.append(c2);
+
+  // 3) Resumen y comparación temporal (último dato frente al anterior)
+  const c3 = el('div'); c3.className = 'card scroll'; c3.style.marginTop = '14px';
+  const h3 = el('h3', 'Resumen y comparación'); h3.style.fontSize = '16px'; c3.append(h3);
+  const table = el('table'), head = el('tr');
+  ['Columna', 'Suma', 'Media', 'Máx.', 'Mín.', 'Último vs anterior'].forEach(t => head.append(el('th', t)));
+  table.append(head);
+  data.cols.forEach(c => {
+    const v = c.values, sum = v.reduce((a, b) => a + b, 0);
+    const last = v[v.length - 1], prev = v[v.length - 2];
+    const change = prev ? ((last - prev) / Math.abs(prev) * 100).toFixed(1) + '%' : '–';
+    const tr = el('tr');
+    [c.name, sum, (sum / v.length).toFixed(1), Math.max(...v), Math.min(...v), (last >= prev ? '▲ ' : '▼ ') + change]
+      .forEach(x => tr.append(el('td', String(x))));
+    table.append(tr);
+  });
+  c3.append(table);
+  c3.append(el('p', 'Descarga de informes: pendiente.')); c3.lastChild.className = 'muted';
+  box.append(c3);
+}
+
+/* ========== ANIMACIONES (JavaScript) ========== */
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Números que suben hasta su valor
+function countTo(sel, n){
+  const e = $(sel);
+  if (calmMotion || n === 0){ e.textContent = n; return; }
+  const start = performance.now();
+  (function tick(now){
+    const p = Math.min((now - start) / 600, 1);
+    e.textContent = Math.round(n * p);
+    if (p < 1) requestAnimationFrame(tick);
+  })(start);
+}
+
+// Fondo del hero: cuadrícula 3D y luces
+const heroBg = el('div'); heroBg.className = 'hero-bg'; heroBg.setAttribute('aria-hidden', 'true');
+heroBg.innerHTML = '<div class="grid3d"></div><span class="orb o1"></span><span class="orb o2"></span>';
+$('#landing').prepend(heroBg);
+
+// Tarjetas flotantes de ejemplo junto al Orbit
+[['Ejemplo: ventas +18%', '4%', '6%', 26], ['Ejemplo: 12 tareas hechas', '70%', '2%', -34], ['Ejemplo: 4 miembros', '62%', '84%', 18]].forEach(([text, top, left, d], i) => {
+  const chip = el('div', text); chip.className = 'chip';
+  chip.style.top = top; chip.style.left = left; chip.style.setProperty('--d', d); chip.style.animationDelay = (-i * 2) + 's';
+  $('#orbit-hero').parentElement.append(chip);
+});
+
+// Título principal: las palabras aparecen una a una
+const heroTitle = document.querySelector('.hero h1');
+const heroWords = heroTitle.textContent.split(' ');
+heroTitle.textContent = '';
+heroWords.forEach((w, i) => {
+  const span = el('span'); span.className = 'word'; span.style.animationDelay = (0.1 + i * 0.07) + 's';
+  if (w.startsWith('conectado')){ const g = el('span', w); g.className = 'grad'; span.append(g); }
+  else span.textContent = w;
+  heroTitle.append(span, ' ');
+});
+
+// El fondo se mueve con el ratón
+addEventListener('pointermove', e => {
+  if (calmMotion) return;
+  document.documentElement.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
+  document.documentElement.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
+});
+
+// Los bloques aparecen al hacer scroll
+const revealObserver = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting){ en.target.classList.add('in'); revealObserver.unobserve(en.target); }
+}), { threshold: 0.15 });
+$$('#landing .card, #landing section h2, #landing details').forEach((n, i) => {
+  n.classList.add('reveal'); n.style.transitionDelay = (i % 3) * 0.08 + 's'; revealObserver.observe(n);
+});
+
+// Las tarjetas de funciones se inclinan en 3D
+$$('#landing .grid3 .card').forEach(c => {
+  c.classList.add('tilt');
+  c.addEventListener('pointermove', e => {
+    if (calmMotion || e.pointerType === 'touch') return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 10 + 'deg');
+    c.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 10 + 'deg');
+  });
+  c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+});
+
+/* ========== MENÚ FLOTANTE E INTERACCIÓN ========== */
+const dock = document.querySelector('aside');
+const ind = el('span'); ind.className = 'ind'; dock.prepend(ind);
+
+// El resaltado se desliza hasta el apartado activo
+function moveInd(){
+  const on = dock.querySelector('.nav.on');
+  if (!on){ ind.style.opacity = 0; return; }
+  ind.style.opacity = 1;
+  ind.style.width = on.offsetWidth + 'px';
+  ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+}
+addEventListener('resize', moveInd);
+
+
+
+/* ========== MÁS ANIMACIONES ========== */
+// Anillos giratorios detrás del Orbit
+const rings = el('div'); rings.className = 'rings';
+for (let i = 0; i < 3; i++){ const r = el('span'); r.className = 'ring'; rings.append(r); }
+$('#orbit-hero').parentElement.prepend(rings);
+
+// Partículas que suben lentamente por el fondo del hero
+const pc = el('canvas'); pc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+heroBg.append(pc);
+const pctx = pc.getContext('2d');
+const dots = Array.from({ length: 42 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.6, v: Math.random() * 0.00006 + 0.00002, a: Math.random() * 6.28 }));
+(function dotsLoop(){
+  if (heroBg.offsetParent){
+    const w = heroBg.clientWidth, h = heroBg.clientHeight, dpr = devicePixelRatio || 1;
+    if (pc.width !== Math.round(w * dpr)){ pc.width = w * dpr; pc.height = h * dpr; }
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0); pctx.clearRect(0, 0, w, h);
+    pctx.fillStyle = css('--accent');
+    dots.forEach(d => {
+      d.y -= d.v * 16; d.a += 0.02; if (d.y < -0.02) d.y = 1.02;
+      pctx.globalAlpha = 0.25 + 0.35 * Math.sin(d.a) ** 2;
+      pctx.beginPath(); pctx.arc(d.x * w + Math.sin(d.a) * 6, d.y * h, d.r, 0, 7); pctx.fill();
+    });
+  }
+  if (!calmMotion) requestAnimationFrame(dotsLoop);
+})();
+
+// Barra de progreso al hacer scroll
+const bar = el('div'); bar.className = 'progress'; $('#landing').prepend(bar);
+addEventListener('scroll', () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.scale = (max > 0 ? scrollY / max : 0) + ' 1';
+}, { passive: true });
+
+// Frase con palabra que cambia
+const swapLine = el('p', 'Pensado para organizar tus '); swapLine.className = 'swapline';
+const swap = el('span', 'proyectos'); swap.className = 'swap';
+swapLine.append(swap, '.');
+document.querySelector('.hero p').after(swapLine);
+const swapWords = ['proyectos', 'datos', 'equipos', 'informes', 'tareas']; let swapIndex = 0;
+if (!calmMotion) setInterval(() => {
+  swapIndex = (swapIndex + 1) % swapWords.length;
+  swap.textContent = swapWords[swapIndex];
+  swap.style.animation = 'none'; swap.offsetWidth; swap.style.animation = 'swapIn .5s ease-out';
+}, 2200);
+
+// Cifras que suben al llegar a ellas
+const statsData = [[11, 'módulos en el plan'], [12, 'fases de desarrollo'], [4, 'roles de equipo'], [3, 'planes de ejemplo']];
+const band = el('div'); band.className = 'wrap stats';
+statsData.forEach(([n, label], i) => {
+  const s = el('div'); s.className = 'stat';
+  const b = el('b', '0'); b.id = 'stat-' + i;
+  const t = el('span', label); t.className = 'muted';
+  s.append(b, t); band.append(s);
+});
+$('#funciones').before(band);
+const statObserver = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting){ statsData.forEach(([n], i) => countTo('#stat-' + i, n)); statObserver.disconnect(); }
+}), { threshold: 0.4 });
+statObserver.observe(band);
+
+// Etiqueta "Popular" en el plan destacado
+const popular = document.querySelector('.price.main');
+if (popular){ const badge = el('span', 'Popular'); badge.className = 'badge'; popular.append(badge); }
+
+// Segunda cinta de sectores en sentido contrario
+const marquee = document.querySelector('.marquee');
+const track2 = marquee.firstElementChild.cloneNode(true); track2.classList.add('rev'); marquee.append(track2);
+
+// El menú de la app entra apartado por apartado
+dock.querySelectorAll('.nav').forEach((b, i) => { b.style.animation = 'fadeUp .6s ' + (0.3 + i * 0.06) + 's both'; });
+
+// Onda al pulsar botones y menús
+document.addEventListener('click', e => {
+  const target = e.target.closest ? e.target.closest('.btn, .nav') : null;
+  if (!target || calmMotion) return;
+  const r = target.getBoundingClientRect();
+  const wave = el('span'); wave.className = 'ripple';
+  wave.style.left = (e.clientX - r.left) + 'px'; wave.style.top = (e.clientY - r.top) + 'px';
+  target.append(wave); setTimeout(() => wave.remove(), 700);
+});
+
+/* ========== FASE 10 (demo local): notificaciones y automatizaciones ========== */
+// Reglas simples y seguras: solo crean avisos. Se evalúan en tu navegador al abrir la app
+// y al crear o mover tareas. Los avisos en segundo plano y por correo llegarán con el servidor.
+function rules(o){
+  if (!o.rules) o.rules = { overdue: true, wip: false, wipLimit: 5, done: true };
+  if (!o.notes) o.notes = [];
+  return o.rules;
+}
+function isOverdue(t){ return !!t.due && t.s < 2 && t.due < new Date().toISOString().slice(0, 10); }
+
+// Crea un aviso (si ya existe uno con la misma clave, no lo repite)
+function notify(o, key, text){
+  if (o.notes.some(n => n.key === key)) return 0;
+  o.notes.unshift({ key, text, time: new Date().toLocaleString('es-ES'), read: false });
+  o.notes = o.notes.slice(0, 40);
+  return 1;
+}
+
+// Evalúa las reglas activas. Devuelve cuántos avisos nuevos se crearon.
+function runAutomations(moved){
+  const o = currentOrg(); if (!o) return 0;
+  const r = rules(o); let created = 0;
+  if (r.overdue) o.tasks.forEach(t => {
+    if (isOverdue(t)) created += notify(o, 'overdue:' + t.t + t.due, 'Tarea vencida: “' + t.t + '” (límite ' + t.due + ')');
+  });
+  if (r.wip){
+    const n = o.tasks.filter(t => t.s === 1).length;
+    if (n > r.wipLimit) created += notify(o, 'wip:' + n, 'Hay ' + n + ' tareas en curso (límite ' + r.wipLimit + ')');
+  }
+  if (r.done && moved && moved.s === 2) created += notify(o, 'done:' + moved.t + Date.now(), 'Tarea completada: “' + moved.t + '”');
+  saveDB(); renderBell();
+  return created;
+}
+
+// --- Campana de notificaciones ---
+const notif = el('div'); notif.id = 'notif'; notif.className = 'card'; notif.hidden = true;
+document.body.append(notif);
+function renderBell(){
+  const o = currentOrg(); if (!o) return;
+  rules(o);
+  const unread = o.notes.filter(n => !n.read).length;
+  $('#bell-n').textContent = unread ? ' ' + unread : '';
+  notif.innerHTML = '';
+  const title = el('h3', 'Notificaciones'); title.style.fontSize = '16px'; notif.append(title);
+  if (!o.notes.length){ const e = el('p', 'No hay avisos. Activa reglas en Automations.'); e.className = 'muted'; notif.append(e); }
+  o.notes.slice(0, 8).forEach(n => {
+    const row = el('div'); row.className = 'task';
+    const s = el('span', (n.read ? '' : '● ') + n.text + ' · ' + n.time); s.style.fontSize = '13px';
+    row.append(s); notif.append(row);
+  });
+}
+$('#bell').onclick = () => {
+  const opening = notif.hidden;
+  notif.hidden = !opening;
+  if (opening){
+    renderBell();
+    setTimeout(() => { const o = currentOrg(); if (!o) return; o.notes.forEach(n => n.read = true); saveDB(); $('#bell-n').textContent = ''; }, 0);
+  }
+};
+document.addEventListener('click', e => { if (!notif.hidden && !e.target.closest('#notif, #bell')) notif.hidden = true; });
+
+// --- Pantalla Automations ---
+function renderAutomations(){
+  const o = currentOrg(); if (!o) return;
+  const r = rules(o), editable = can('manageTeam');
+  const box = $('#auto-box'); box.innerHTML = '';
+  const defs = [
+    { key: 'overdue', title: 'Avisar de tareas vencidas', text: 'Avisa cuando una tarea tiene fecha límite, no está hecha y la fecha ya pasó.' },
+    { key: 'wip',     title: 'Límite de tareas en curso', text: 'Avisa cuando hay más tareas en curso que el límite que elijas.' },
+    { key: 'done',    title: 'Avisar al completar una tarea', text: 'Avisa cuando una tarea pasa a Hecho.' }
+  ];
+  defs.forEach(d => {
+    const card = el('div'); card.className = 'card'; card.style.marginTop = '14px';
+    const h = el('h3', d.title); h.style.fontSize = '17px';
+    const p = el('p', d.text); p.className = 'muted';
+    const b = el('button', r[d.key] ? '✓ Activada' : 'Desactivada'); b.className = r[d.key] ? 'btn' : 'btn ghost'; b.disabled = !editable;
+    b.onclick = () => { if (!can('manageTeam')) return; r[d.key] = !r[d.key]; saveDB(); runAutomations(); renderAutomations(); };
+    card.append(h, p, b);
+    if (d.key === 'wip' && r.wip){
+      const lim = el('input'); lim.type = 'number'; lim.min = 1; lim.max = 20; lim.value = r.wipLimit; lim.disabled = !editable;
+      lim.style.cssText = 'width:90px;margin:0 0 0 12px';
+      lim.onchange = () => { if (!can('manageTeam')) return; r.wipLimit = Math.min(20, Math.max(1, Number(lim.value) || 5)); saveDB(); runAutomations(); };
+      card.append(lim);
+    }
+    box.append(card);
+  });
+
+  const run = el('button', 'Ejecutar reglas ahora'); run.className = 'btn ghost'; run.style.marginTop = '16px';
+  const msg = el('p'); msg.className = 'muted';
+  run.onclick = () => { const n = runAutomations(); msg.textContent = n ? 'Se generaron ' + n + ' avisos nuevos. Míralos en la campana.' : 'No hay avisos nuevos.'; };
+  box.append(run, msg);
+  if (!editable) box.append(el('p', 'Solo Owner y Admin pueden cambiar las reglas.'));
+}
+
+/* ========== DOCUMENTS (demo local: solo registro de metadatos) ========== */
+const DOC_TYPES = ['pdf', 'png', 'jpg', 'jpeg', 'txt', 'csv', 'docx', 'xlsx'];   // tipos permitidos
+const DOC_MAX_MB = 5;                                                             // tamaño máximo
+const DOC_CATS = ['Facturas', 'Contratos', 'Informes', 'Otros'];
+
+function renderDocuments(){
+  const o = currentOrg(); if (!o) return;
+  if (!o.docs) o.docs = [];
+  const box = $('#doc-box'); box.innerHTML = '';
+
+  // Formulario para registrar (solo roles con permiso)
+  const form = el('div'); form.className = 'card'; form.style.marginTop = '16px';
+  if (can('createTask')){
+    const row = el('div'); row.className = 'row-add'; row.style.marginTop = '0';
+    const file = el('input'); file.type = 'file'; file.accept = DOC_TYPES.map(t => '.' + t).join(',');
+    const cat = el('select'); DOC_CATS.forEach(c => cat.append(el('option', c)));
+    const btn = el('button', 'Registrar'); btn.className = 'btn';
+    const msg = el('p', 'Tipos: ' + DOC_TYPES.join(', ') + ' · máx. ' + DOC_MAX_MB + ' MB'); msg.className = 'muted';
+    btn.onclick = () => {
+      if (!can('createTask')) return;
+      const f = file.files[0];
+      if (!f){ msg.textContent = 'Elige un archivo primero'; return; }
+      const ext = f.name.split('.').pop().toLowerCase();
+      if (!DOC_TYPES.includes(ext)){ msg.textContent = 'Tipo no permitido: .' + ext; return; }
+      if (f.size > DOC_MAX_MB * 1024 * 1024){ msg.textContent = 'El archivo supera ' + DOC_MAX_MB + ' MB'; return; }
+      o.docs.unshift({ name: f.name.slice(0, 80), size: f.size, ext, cat: cat.value, by: me().name, date: new Date().toLocaleDateString('es-ES') });
+      saveDB(); renderDocuments();
+    };
+    row.append(file, cat, btn); form.append(row, msg);
+  } else form.textContent = 'Tu rol puede consultar el registro, pero no añadir documentos.';
+  box.append(form);
+
+  // Lista
+  const list = el('div'); list.className = 'card scroll'; list.style.marginTop = '14px';
+  if (!o.docs.length){ const e = el('p', 'Todavía no hay documentos registrados.'); e.className = 'muted'; list.append(e); }
+  else {
+    const table = el('table'), head = el('tr');
+    ['Nombre', 'Categoría', 'Tamaño', 'Por', 'Fecha', ''].forEach(t => head.append(el('th', t)));
+    table.append(head);
+    o.docs.forEach((d, i) => {
+      const tr = el('tr');
+      [d.name, d.cat, (d.size / 1024).toFixed(0) + ' KB', d.by, d.date].forEach(t => tr.append(el('td', t)));
+      const td = el('td');
+      if (can('manageTeam')){
+        const del = el('button', 'Eliminar'); del.className = 'btn ghost'; del.style.padding = '4px 10px';
+        del.onclick = () => {
+          if (!can('manageTeam')) return;
+          if (del.dataset.sure){ o.docs.splice(i, 1); saveDB(); renderDocuments(); }
+          else { del.dataset.sure = '1'; del.textContent = '¿Seguro?'; }
+        };
+        td.append(del);
+      }
+      tr.append(td); table.append(tr);
+    });
+    list.append(table);
+  }
+  box.append(list);
+}
+
+refreshOrg();
+route();
+</script>
+</body>
+</html>
